@@ -1,14 +1,14 @@
 import Color.*
 
-class MySuite extends munit.FunSuite {
-  val EMPTY_BOARD: Board = Board.empty(size = 19)
+class PlaceStoneTests extends munit.FunSuite {
+  private val emptyBoard: Board = Board.empty(size = 19)
 
-  test("PlaceStone succeeds on empty board") {
+  private def placeStone(board: Board, coords: Coordinates, color: Color): Either[String, Board] =
+    update(board, PlaceStone(coords, color))
+
+  test("should place black stone on empty board and switch to white player") {
     val coords = Coordinates(col = 0, row = 0)
-    val result = update(
-      EMPTY_BOARD,
-      PlaceStone(coordinates = coords, color = Black)
-    )
+    val result = placeStone(emptyBoard, coords, Black)
 
     val expected = Board(
       size = 19,
@@ -18,7 +18,7 @@ class MySuite extends munit.FunSuite {
     assertEquals(result, Right(expected))
   }
 
-  test("PlaceStone succeeds on board with stones at other positions") {
+  test("should place stone on board with existing stones at other positions") {
     val existingCoords = Coordinates(col = 1, row = 1)
     val board = Board(
       size = 19,
@@ -26,10 +26,7 @@ class MySuite extends munit.FunSuite {
       stones = Map(existingCoords -> Stone(White))
     )
     val coords = Coordinates(col = 0, row = 0)
-    val result = update(
-      board,
-      PlaceStone(coordinates = coords, color = Black)
-    )
+    val result = placeStone(board, coords, Black)
 
     val expected = Board(
       size = 19,
@@ -42,74 +39,61 @@ class MySuite extends munit.FunSuite {
     assertEquals(result, Right(expected))
   }
 
-  test("PlaceStone fails when stone already exists at coordinates") {
+  test("should reject placing stone when position is already occupied") {
     val coords = Coordinates(col = 0, row = 0)
     val board = Board(
       size = 19,
       currentPlayer = White,
       stones = Map(coords -> Stone(Black))
     )
-    val result = update(
-      board,
-      PlaceStone(coordinates = coords, color = White)
-    )
-
+    val result = placeStone(board, coords, White)
     assertEquals(result, Left(s"Stone already exists at $coords."))
   }
 
-  test("PlaceStone fails when the wrong player tries to place a stone") {
-    val result = update(
-      EMPTY_BOARD,
-      PlaceStone(coordinates = Coordinates(col = 0, row = 0), color = White)
-    )
-
+  test("should reject placing stone when wrong player tries to move") {
+    val result = placeStone(emptyBoard, Coordinates(col = 0, row = 0), White)
     assertEquals(result, Left(s"It's not $White's turn."))
   }
+}
 
-  test("isAdjacent returns true for horizontally adjacent positions (right)") {
-    val first = Coordinates(col = 5, row = 5)
-    val second = Coordinates(col = 6, row = 5)
+class CoordinatesTests extends munit.FunSuite {
+  private val center = Coordinates(col = 5, row = 5)
+
+  private def assertAdjacent(first: Coordinates, second: Coordinates): Unit = {
     assert(isAdjacent(first, second))
     assert(isAdjacent(second, first))
   }
 
-  test("isAdjacent returns true for vertically adjacent positions") {
-    val first = Coordinates(col = 5, row = 5)
-    val second = Coordinates(col = 5, row = 4)
-    assert(isAdjacent(first, second))
-    assert(isAdjacent(second, first))
-  }
-
-  test("isAdjacent returns false for diagonally positioned coordinates") {
-    val first = Coordinates(col = 5, row = 5)
-    val second = Coordinates(col = 6, row = 6)
+  private def assertNotAdjacent(first: Coordinates, second: Coordinates): Unit = {
     assert(!isAdjacent(first, second))
     assert(!isAdjacent(second, first))
   }
 
-  test("isAdjacent returns false for same coordinates") {
-    val coords = Coordinates(col = 5, row = 5)
-    assert(!isAdjacent(coords, coords))
+  test("should be adjacent horizontally") {
+    assertAdjacent(center, Coordinates(col = 6, row = 5))
   }
 
-  test("isAdjacent returns false for distant coordinates") {
-    val first = Coordinates(col = 0, row = 0)
-    val second = Coordinates(col = 10, row = 10)
-    assert(!isAdjacent(first, second))
-    assert(!isAdjacent(second, first))
+  test("should be adjacent vertically") {
+    assertAdjacent(center, Coordinates(col = 5, row = 4))
   }
 
-  test("isAdjacent returns false for coordinates two steps apart horizontally") {
-    val first = Coordinates(col = 5, row = 5)
-    val second = Coordinates(col = 7, row = 5)
-    assert(!isAdjacent(first, second))
-    assert(!isAdjacent(second, first))
+  test("should not be adjacent diagonally") {
+    assertNotAdjacent(center, Coordinates(col = 6, row = 6))
   }
 
-  test("isAdjacent returns false for coordinates two steps apart vertically") {
-    val first = Coordinates(col = 5, row = 5)
-    val second = Coordinates(col = 5, row = 7)
-    assert(!isAdjacent(first, second))
-    assert(!isAdjacent(second, first))
+  test("should not be adjacent to itself") {
+    assert(!isAdjacent(center, center))
+  }
+
+  test("should not be adjacent when far apart") {
+    assertNotAdjacent(Coordinates(col = 0, row = 0), Coordinates(col = 10, row = 10))
+  }
+
+  test("should not be adjacent when two steps horizontally") {
+    assertNotAdjacent(center, Coordinates(col = 7, row = 5))
+  }
+
+  test("should not be adjacent when two steps vertically") {
+    assertNotAdjacent(center, Coordinates(col = 5, row = 7))
   }
 }

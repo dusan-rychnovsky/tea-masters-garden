@@ -1,11 +1,27 @@
+import Coordinates.Coordinate
+
 @main def hello(): Unit =
   println("Hello world!")
 
-case class Coordinates(col: Int, row: Int)
+object Coordinates:
+  opaque type Coordinate = Int
+
+  object Coordinate:
+    def apply(n: Int, boardSize: Int): Option[Coordinate] =
+      Option.when(n >= 1 && n <= boardSize)(n)
+    def unsafe(n: Int): Coordinate = n
+
+  extension (c: Coordinate)
+    def value: Int = c
+
+  def unsafe(col: Int, row: Int): Coordinates =
+    Coordinates(col = Coordinate.unsafe(col), row = Coordinate.unsafe(row))
+
+case class Coordinates(col: Coordinate, row: Coordinate)
 
 def isAdjacent(first: Coordinates, second: Coordinates): Boolean =
-  val rowDist = math.abs(first.row - second.row)
-  val colDist = math.abs(first.col - second.col)
+  val rowDist = math.abs(first.row.value - second.row.value)
+  val colDist = math.abs(first.col.value - second.col.value)
   (rowDist == 1 && colDist == 0) || (rowDist == 0 && colDist == 1)
 
 enum Color:

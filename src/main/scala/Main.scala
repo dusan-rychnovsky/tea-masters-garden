@@ -55,3 +55,17 @@ def update(board: Board, command: Command): Either[String, Board] =
           currentPlayer = color.opposite,
           stones = board.stones + (coordinates -> stone)
         ))
+
+case class Group(stones: Set[Coordinates])
+
+def groups(board: Board, color: Color): Set[Group] =
+  val coords = board.stones
+    .filter { case (_, stone) => stone.color == color }
+    .keys
+  var groups: Set[Set[Coordinates]] = Set()
+  for c <- coords do
+    val adjacentGroups = groups.filter(group => group.exists(isAdjacent(c, _)))
+    val newGroup = adjacentGroups.flatten + c
+    groups --= adjacentGroups
+    groups += newGroup
+  groups.map(group => Group(group))

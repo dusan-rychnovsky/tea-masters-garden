@@ -126,3 +126,68 @@ class CoordinateTests extends munit.FunSuite:
     assertEquals(Coordinate(-1, boardSize), None)
   }
 
+class GroupsTests extends munit.FunSuite:
+  private val emptyBoard: Board = Board.empty(size = 19)
+
+  private def boardWithStones(stones: (Coordinates, Color)*): Board =
+    emptyBoard.copy(stones = stones.map((coords, color) => coords -> Stone(color)).toMap)
+
+  test("should return empty set of groups for empty board") {
+    assertEquals(groups(emptyBoard, Black), Set.empty)
+  }
+
+  test("should return one group for a single stone") {
+    val coords = Coordinates.unsafe(5, 5)
+    val board = boardWithStones(coords -> Black)
+    assertEquals(groups(board, Black), Set(Group(Set(coords))))
+  }
+
+  test("should ignore stones of the other color") {
+    val coords = Coordinates.unsafe(5, 5)
+    val board = boardWithStones(coords -> White)
+    assertEquals(groups(board, Black), Set.empty)
+  }
+
+  test("should return two separate groups for non-adjacent stones") {
+    val coords1 = Coordinates.unsafe(1, 1)
+    val coords2 = Coordinates.unsafe(5, 5)
+    val board = boardWithStones(coords1 -> Black, coords2 -> Black)
+    assertEquals(groups(board, Black), Set(Group(Set(coords1)), Group(Set(coords2))))
+  }
+
+  test("should return one group for two adjacent stones") {
+    val coords1 = Coordinates.unsafe(5, 5)
+    val coords2 = Coordinates.unsafe(5, 6)
+    val board = boardWithStones(coords1 -> Black, coords2 -> Black)
+    assertEquals(groups(board, Black), Set(Group(Set(coords1, coords2))))
+  }
+
+  test("should return one group for a chain of three adjacent stones") {
+    val coords1 = Coordinates.unsafe(5, 5)
+    val coords2 = Coordinates.unsafe(5, 6)
+    val coords3 = Coordinates.unsafe(5, 7)
+    val board = boardWithStones(coords1 -> Black, coords2 -> Black, coords3 -> Black)
+    assertEquals(groups(board, Black), Set(Group(Set(coords1, coords2, coords3))))
+  }
+
+  test("should not merge adjacent stones of different colors into the same group") {
+    val coords1 = Coordinates.unsafe(5, 5)
+    val coords2 = Coordinates.unsafe(5, 6)
+    val board = boardWithStones(coords1 -> Black, coords2 -> White)
+    assertEquals(groups(board, Black), Set(Group(Set(coords1))))
+    assertEquals(groups(board, White), Set(Group(Set(coords2))))
+  }
+
+  test("should handle groups of both colors independently on the same board") {
+    val blackCoords1 = Coordinates.unsafe(1, 1)
+    val blackCoords2 = Coordinates.unsafe(1, 2)
+    val whiteCoords1 = Coordinates.unsafe(5, 5)
+    val whiteCoords2 = Coordinates.unsafe(5, 6)
+    val board = boardWithStones(
+      blackCoords1 -> Black, blackCoords2 -> Black,
+      whiteCoords1 -> White, whiteCoords2 -> White
+    )
+    assertEquals(groups(board, Black), Set(Group(Set(blackCoords1, blackCoords2))))
+    assertEquals(groups(board, White), Set(Group(Set(whiteCoords1, whiteCoords2))))
+  }
+

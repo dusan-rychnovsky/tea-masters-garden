@@ -3,6 +3,11 @@
 
 case class Coordinates(col: Int, row: Int)
 
+def isAdjacent(first: Coordinates, second: Coordinates): Boolean =
+  val rowDist = math.abs(first.row - second.row)
+  val colDist = math.abs(first.col - second.col)
+  (rowDist == 1 && colDist == 0) || (rowDist == 0 && colDist == 1)
+
 enum Color:
   case Black, White
   def opposite: Color =

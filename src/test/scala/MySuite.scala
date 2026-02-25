@@ -1,7 +1,7 @@
 import Color.*
 
 class MySuite extends munit.FunSuite {
-  val EMPTY_BOARD = Board.empty(size = 19)
+  val EMPTY_BOARD: Board = Board.empty(size = 19)
 
   test("PlaceStone succeeds on empty board") {
     val coords = Coordinates(col = 0, row = 0)
@@ -64,5 +64,52 @@ class MySuite extends munit.FunSuite {
     )
 
     assertEquals(result, Left(s"It's not $White's turn."))
+  }
+
+  test("isAdjacent returns true for horizontally adjacent positions (right)") {
+    val first = Coordinates(col = 5, row = 5)
+    val second = Coordinates(col = 6, row = 5)
+    assert(isAdjacent(first, second))
+    assert(isAdjacent(second, first))
+  }
+
+  test("isAdjacent returns true for vertically adjacent positions") {
+    val first = Coordinates(col = 5, row = 5)
+    val second = Coordinates(col = 5, row = 4)
+    assert(isAdjacent(first, second))
+    assert(isAdjacent(second, first))
+  }
+
+  test("isAdjacent returns false for diagonally positioned coordinates") {
+    val first = Coordinates(col = 5, row = 5)
+    val second = Coordinates(col = 6, row = 6)
+    assert(!isAdjacent(first, second))
+    assert(!isAdjacent(second, first))
+  }
+
+  test("isAdjacent returns false for same coordinates") {
+    val coords = Coordinates(col = 5, row = 5)
+    assert(!isAdjacent(coords, coords))
+  }
+
+  test("isAdjacent returns false for distant coordinates") {
+    val first = Coordinates(col = 0, row = 0)
+    val second = Coordinates(col = 10, row = 10)
+    assert(!isAdjacent(first, second))
+    assert(!isAdjacent(second, first))
+  }
+
+  test("isAdjacent returns false for coordinates two steps apart horizontally") {
+    val first = Coordinates(col = 5, row = 5)
+    val second = Coordinates(col = 7, row = 5)
+    assert(!isAdjacent(first, second))
+    assert(!isAdjacent(second, first))
+  }
+
+  test("isAdjacent returns false for coordinates two steps apart vertically") {
+    val first = Coordinates(col = 5, row = 5)
+    val second = Coordinates(col = 5, row = 7)
+    assert(!isAdjacent(first, second))
+    assert(!isAdjacent(second, first))
   }
 }
